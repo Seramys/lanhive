@@ -1,0 +1,1970 @@
+/* Design tokens lifted from the reference prototype, expressed as CSS
+   variables so every surface reads from one system. */
+:root {
+  --success: #047857;
+  --warning: #d97706;
+  --primary: #004ac6;
+  --primary-container: #2563eb;
+  --secondary: #712ae2;
+  --tertiary: #005a82;
+  --error: #ba1a1a;
+  --background: #ffffff;
+  --on-background: #0f172a;
+  --on-surface: #0f172a;
+  --surface-dim: #f1f5f9;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #f8fafc;
+  --surface-container: #f1f5f9;
+  --surface-container-high: #e2e8f0;
+  --surface-container-highest: #cbd5e1;
+  --surface-variant: #eef2ff;
+  --on-surface-variant: #475569;
+  --outline: #64748b;
+  --outline-variant: #e2e8f0;
+  --inverse-surface: #0f172a;
+  --inverse-on-surface: #f8fafc;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Self-contained stack: no CDN fonts. System UI fonts are used on every
+     platform so the app renders identically offline. */
+  --font-display: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+  --ease-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--on-background);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background: radial-gradient(circle at 18% 12%, rgba(37, 99, 235, 0.045), transparent 45%),
+    radial-gradient(circle at 82% 88%, rgba(113, 42, 226, 0.04), transparent 45%), #f4f6fa;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* Keyboard focus is always visible; mouse clicks keep the quiet look. */
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: rgba(37, 99, 235, 0.16);
+}
+
+/* ---- Shell --------------------------------------------------------------- */
+.outer {
+  height: 100vh;
+  display: flex;
+  align-items: stretch;
+  /* No outer padding or shadow: in the desktop app the page fills the window
+     edge to edge and the OS chrome is drawn by us. */
+}
+
+.shell {
+  position: relative; /* anchor for the absolutely positioned drawers */
+  width: 100%;
+  height: 100vh;
+  background: #fff;
+  display: flex;
+  overflow: hidden;
+}
+
+/* Scrollbars are invisible everywhere, but every scroll container still
+   scrolls: wheel, trackpad, keyboard and touch all keep working. */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.rail {
+  width: 64px;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(226, 232, 240, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+}
+
+.rail-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--outline-variant);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  padding: 0;
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.rail-logo:hover {
+  border-color: rgba(0, 74, 198, 0.35);
+}
+.rail-logo.active {
+  border-color: rgba(0, 74, 198, 0.5);
+  box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1);
+}
+.rail-logo img,
+.cluster-avatar img,
+.avatar img {
+  display: block;
+  object-fit: contain;
+}
+
+.rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 32px;
+}
+
+.rail-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--outline);
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.rail-btn:hover {
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+}
+.rail-btn.active {
+  background: rgba(0, 74, 198, 0.1);
+  color: var(--primary);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--outline-variant);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* ---- Collapsible side columns --------------------------------------------
+   Both side panels are real columns, not overlays: collapsed they take zero
+   width, expanded they push the stage aside and the layout becomes the classic
+   three-column shell again. The stage reflows into whatever room is left. */
+.side,
+.trace {
+  position: relative;
+  flex: 0 0 auto;
+  width: 0;
+  padding: 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  overflow: hidden;
+  border: 0 solid rgba(226, 232, 240, 0.6);
+  transition: width 260ms var(--ease-enter), padding 260ms var(--ease-enter),
+    border-width 260ms var(--ease-enter);
+  will-change: width;
+}
+.side.open {
+  width: 280px;
+  padding: 24px;
+  border-right-width: 1px;
+  overflow-y: auto;
+}
+/* The desktop window-chrome strip is a drag handle across the top of the
+   window, so panel content has to start below it. */
+.has-chrome .side.open {
+  padding-top: 34px;
+}
+.trace.open {
+  width: 300px;
+  /* The window buttons and the panel toggle float over this column's top-right
+     corner, so its content starts below them. */
+  padding: 44px 24px 24px;
+  border-left-width: 1px;
+  overflow-y: auto;
+}
+
+/* The panel body keeps its own width while the column animates, so content
+   slides into view instead of reflowing line by line. The width is the content
+   box (column width minus the 24px padding on each side), otherwise the panel
+   overflows its own column and gets clipped. */
+.side > *,
+.trace > * {
+  min-width: 0;
+}
+.side.open > * {
+  width: 232px;
+}
+.trace.open > * {
+  width: 252px;
+}
+
+/* Handle for the trace column, parked just left of the window buttons. */
+.panel-toggle {
+  position: fixed;
+  transition: right 260ms var(--ease-enter), background 120ms ease-out, color 120ms ease-out;
+  top: 4px;
+  right: 106px;
+  /* Above the window-chrome strip (z-index 900): that strip is the drag handle
+     and would otherwise swallow the click, which is exactly why the button
+     looked dead. */
+  z-index: 901;
+  width: 32px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--on-surface-variant);
+}
+.panel-toggle:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.panel-toggle.no-chrome {
+  top: 10px;
+  right: 12px;
+}
+.panel-toggle.open {
+  background: var(--surface-container);
+  color: var(--primary);
+}
+
+.side-top {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.cluster-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.cluster-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--outline-variant);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+}
+.pill-primary {
+  background: rgba(0, 74, 198, 0.1);
+  color: var(--primary);
+}
+.pill-success {
+  background: #ecfdf5;
+  color: var(--success);
+}
+.pill-warning {
+  background: #fffbeb;
+  color: var(--warning);
+}
+
+.metric-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+  padding-top: 12px;
+  margin-top: 4px;
+  border-top: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.metric-value {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.section-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+}
+
+.mode-btn {
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  background: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: border-color 120ms ease-out, box-shadow 120ms ease-out, background 120ms ease-out;
+}
+.mode-btn:hover {
+  border-color: rgba(0, 74, 198, 0.3);
+}
+.mode-btn.active {
+  border-color: rgba(0, 74, 198, 0.4);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.mode-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.mode-sub {
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  margin-top: 1px;
+}
+.mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--outline-variant);
+  flex-shrink: 0;
+}
+.mode-btn.active .mode-dot {
+  background: var(--primary);
+}
+
+.bar-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-container);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 400ms var(--ease-enter);
+}
+
+.side-footer {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+}
+
+/* ---- Center -------------------------------------------------------------- */
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 22px 26px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: #fff;
+  overflow-y: auto;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.h1 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  margin: 0;
+  line-height: 30px;
+}
+
+.sub {
+  font-size: 12px;
+  color: var(--on-surface-variant);
+  margin: 3px 0 0;
+  line-height: 18px;
+}
+
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--surface-container);
+  color: var(--on-surface);
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.chip:hover {
+  background: var(--surface-container-high);
+}
+.chip.active {
+  background: var(--inverse-surface);
+  color: var(--inverse-on-surface);
+}
+
+.rings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  padding: 4px 0;
+}
+
+.ring-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ring {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+}
+.ring svg {
+  transform: rotate(-90deg);
+}
+.ring-value {
+  position: absolute;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
+}
+.ring-label {
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+}
+
+/* ---- Device stage -------------------------------------------------------- */
+.stage {
+  position: relative;
+  padding: 4px 0 18px;
+  /* The stage is the visual centre of the app: give the device renders real
+     room so they read as product images, not thumbnails. */
+  min-height: 380px;
+}
+.beams {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.device-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.device {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 6px 4px 10px;
+  border-radius: 18px;
+  transition: background 160ms var(--ease-enter), transform 160ms var(--ease-enter);
+  cursor: pointer;
+}
+.device:hover {
+  background: rgba(248, 250, 252, 0.9);
+  transform: translateY(-2px);
+}
+.device.selected {
+  background: rgba(0, 74, 198, 0.045);
+}
+
+.halo {
+  position: absolute;
+  top: 20px;
+  width: 200px;
+  height: 150px;
+  border-radius: 999px;
+  border: 2px solid var(--primary);
+  pointer-events: none;
+  animation: ripple 1.6s var(--ease-enter) infinite;
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.device-art {
+  width: 100%;
+  max-width: 100%;
+  height: 232px;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.device-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--outline-variant);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.device-chip.hi {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 74, 198, 0.25);
+}
+.device-chip .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.device-stat {
+  margin-top: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Wave ---------------------------------------------------------------- */
+.wave-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.wave-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.fire-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fire {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  transition: filter 120ms ease-out, transform 120ms ease-out;
+}
+.fire:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+.fire-primary {
+  background: var(--primary);
+  color: #fff;
+}
+.fire-ghost {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.fire-secondary {
+  background: var(--secondary);
+  color: #fff;
+}
+.wave-box {
+  width: 100%;
+  height: 96px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(248, 250, 252, 0.4);
+}
+.wave-box svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---- Right column -------------------------------------------------------- */
+.trace {
+  gap: 18px;
+}
+
+.trace-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step {
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+.step.active {
+  border-color: rgba(0, 74, 198, 0.4);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+.step-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+.step-sub {
+  font-size: 11px;
+  color: var(--on-surface-variant);
+  margin-top: 1px;
+  line-height: 16px;
+  word-break: break-word;
+}
+
+.latency-card {
+  padding: 14px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(226, 232, 240, 0.7);
+}
+.latency-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 48px;
+  margin-top: 8px;
+}
+.latency-bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  background: rgba(0, 74, 198, 0.2);
+  transition: height 300ms var(--ease-enter), background 300ms ease-out;
+  min-height: 3px;
+}
+
+/* ---- Utility ------------------------------------------------------------- */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.row {
+  display: flex;
+  align-items: center;
+}
+.between {
+  justify-content: space-between;
+}
+.gap6 {
+  gap: 6px;
+}
+.gap8 {
+  gap: 8px;
+}
+.gap12 {
+  gap: 12px;
+}
+.muted {
+  color: var(--on-surface-variant);
+}
+.f11 {
+  font-size: 11px;
+}
+.f12 {
+  font-size: 12px;
+}
+.f13 {
+  font-size: 13px;
+}
+.w600 {
+  font-weight: 600;
+}
+.mt4 {
+  margin-top: 4px;
+}
+.mt8 {
+  margin-top: 8px;
+}
+.mt12 {
+  margin-top: 12px;
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: var(--surface-container-high);
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Below 900px the three-column shell collapses to the stage alone. Both side
+   panels become overlays on top of it instead of squeezing the main column
+   into an unusable sliver. */
+@media (max-width: 900px) {
+  .side,
+  .trace {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    z-index: 45;
+    width: min(300px, 86vw);
+    padding: 24px;
+    background: #fff;
+    overflow-y: auto;
+    transition: transform 260ms var(--ease-enter);
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.18);
+  }
+  .side {
+    left: 0;
+    transform: translateX(-105%);
+    border-right-width: 1px;
+  }
+  .trace {
+    right: 0;
+    width: min(320px, 86vw);
+    padding: 44px 24px 24px;
+    transform: translateX(105%);
+    border-left-width: 1px;
+  }
+  .side:not(.open),
+  .trace:not(.open) {
+    box-shadow: none;
+  }
+  .side.open,
+  .trace.open {
+    transform: translateX(0);
+  }
+  .side.open {
+    width: min(300px, 86vw);
+    padding: 24px;
+  }
+  .trace.open {
+    width: min(320px, 86vw);
+    padding: 44px 24px 24px;
+  }
+  .side > *,
+  .trace > * {
+    width: 100%;
+    min-width: 0;
+  }
+  .main {
+    padding: 18px;
+  }
+  .rings {
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .rings {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .device-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Desktop window chrome ---------------------------------------------- */
+/* In the desktop app the window is borderless, so the top strip is our drag
+   region and the three buttons are the only system chrome. */
+.drag-region {
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+
+/* A full-width strip at the top of the window: it is the drag handle (the
+   borderless window has no caption) and carries the three window buttons at
+   its right end. */
+.window-chrome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  /* Above every panel and modal in the app, so the buttons are always hittable. */
+  z-index: 900;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 6px 8px 0 0;
+  cursor: default;
+  /* The strip is a transparent full-width box, and a box hit-tests even when
+     nothing is painted in it. Without this it swallowed every click in the top
+     34px — including the panel toggle parked in it, which is why that button
+     looked dead. Only the drag area and the buttons take the pointer now. */
+  pointer-events: none;
+}
+
+.window-chrome::before {
+  /* The draggable area covers everything left of the buttons and of the panel
+     toggle parked beside them. */
+  content: '';
+  position: absolute;
+  inset: 0 150px 0 0;
+  pointer-events: auto;
+}
+
+.window-chrome button {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.wc-btn {
+  width: 32px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--on-surface-variant);
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.wc-btn:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.wc-close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+/* Leave room for the window buttons in the dashboard header, but only in the
+   desktop shell where they exist. */
+.has-chrome .main {
+  padding-top: 34px;
+}
+/* In a browser there is no window chrome strip, so the toggle floats over the
+   header: drop the page content below it instead of letting them collide. */
+.outer:not(.has-chrome) .main {
+  padding-top: 44px;
+}
+.outer:not(.has-chrome) .topbar {
+  padding-right: 44px;
+}
+.has-chrome .panel-toggle {
+  top: 4px;
+  right: 106px;
+}
+/* The toggle stays put next to the window buttons whether the column is open
+   or closed, so it is always the same control in the same place. */
+
+/* ---- Devices found on the LAN -------------------------------------------- */
+/* A machine that is running Lanhive but has not joined yet. It sits in the
+   same grid as connected devices, visibly quieter, with a connect action. */
+.device-found {
+  opacity: 1;
+}
+.device-found:hover {
+  transform: none;
+  background: rgba(248, 250, 252, 0.7);
+}
+.found-glyph {
+  width: 96px;
+  height: 96px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--outline);
+  background: var(--surface-container-low);
+  border: 1px dashed var(--surface-container-highest);
+}
+
+/* Marks the device this app is running on, so it is obvious which tile is the
+   computer in front of the user and which are other machines on the LAN. */
+.local-tag {
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(0, 74, 198, 0.1);
+  color: var(--primary);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  line-height: 16px;
+}
+.device-chip.hi .local-tag {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+
+/* Number fields.
+   The native spinner arrows are the browser's own grey chrome and clash with
+   the app's rounded, borderless controls. The value is still editable and the
+   arrow keys still step it — only the painted arrows go. */
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---- Update badge -------------------------------------------------------- */
+/* Sits in the title bar, left of the window buttons. It only exists when the
+   release feed reports a newer version. */
+.update-badge {
+  /* Fixed to the title bar's right end, just left of the panel toggle. It is
+     not part of the chrome strip's flex row: that row also holds the three
+     window buttons and would otherwise push the badge under the toggle, which
+     is what made the two overlap. */
+  position: fixed;
+  top: 4px;
+  right: 146px;
+  z-index: 902;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(113, 42, 226, 0.1);
+  color: var(--secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1px;
+  white-space: nowrap;
+  transition: background 130ms ease-out, color 130ms ease-out;
+}
+.update-badge:hover {
+  background: rgba(113, 42, 226, 0.16);
+}
+.update-badge:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+.update-badge.ready {
+  background: var(--secondary);
+  color: #fff;
+}
+.update-badge.ready:hover {
+  background: #5f22c2;
+}
+/* In a browser there is no window chrome, so the badge sits at the top right
+   where the toggle does. */
+.outer:not(.has-chrome) .update-badge {
+  top: 10px;
+  right: 52px;
+}
+
+/* ---------------------------------------------------------------------------
+   Native controls
+   A <select> keeps the OS menu, but the closed control is ours: without this it
+   rendered as a grey Windows box that ignored the app's radius, border and
+   type scale, which is what made the engine picker look unfinished.
+   --------------------------------------------------------------------------- */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  /* The pages set their own shorthand padding inline, so the right padding has
+     to win here or the chevron is clipped by it. */
+  padding: 8px 30px 8px 12px !important;
+  border-radius: 10px;
+  border: 1px solid var(--outline-variant);
+  background-color: #fff;
+  color: var(--on-surface);
+  font-size: 12.5px;
+  font-family: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23475569' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+select:hover {
+  border-color: rgba(71, 85, 105, 0.45);
+}
+select:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.14);
+}
+select option {
+  background: #fff;
+  color: var(--on-surface);
+}
+
+/* Hugging Face browser */
+.hf-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--outline-variant);
+  background: var(--surface-container-low);
+  transition: border-color 140ms ease-out, background 140ms ease-out;
+}
+.hf-search:focus-within {
+  border-color: var(--primary);
+  background: #fff;
+}
+.hf-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 12.5px;
+  color: var(--on-surface);
+}
+.hf-repos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.hf-repo {
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.hf-repo-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  background: #fff;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease-out;
+}
+.hf-repo-head:hover {
+  background: var(--surface-container-low);
+}
+.hf-repo-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--on-surface);
+}
+.hf-repo-chevron {
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--surface-container);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  line-height: 1;
+}
+.hf-files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 12px 10px;
+  border-top: 1px solid rgba(226, 232, 240, 0.7);
+  background: rgba(248, 250, 252, 0.6);
+}
+
+/* Engine picker: a grid of cards instead of a dropdown, so the trade-off of
+   each engine is visible without opening a menu. */
+.engine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.engine-option {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, background 140ms ease-out, box-shadow 140ms ease-out;
+}
+.engine-option:hover {
+  border-color: rgba(71, 85, 105, 0.4);
+  background: var(--surface-container-low);
+}
+.engine-option.active {
+  border-color: var(--primary);
+  background: rgba(0, 74, 198, 0.05);
+  box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.1);
+}
+.engine-option-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.engine-option.active .engine-option-label {
+  color: var(--primary);
+}
+.engine-option-hint {
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--on-surface-variant);
+}
+
+/* Repository detail: the Hub's own card, rendered inside the search result. */
+.hf-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid rgba(226, 232, 240, 0.7);
+  background: rgba(248, 250, 252, 0.55);
+}
+.hf-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.hf-readme summary {
+  cursor: pointer;
+  font-size: 11.5px;
+  color: var(--primary);
+  padding: 2px 0;
+  user-select: none;
+}
+.hf-readme pre {
+  margin: 8px 0 0;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  max-height: 260px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--on-surface-variant);
+}
+
+/* Model directory: a card grid shared by the curated catalog and the live
+   Hugging Face list, so both read as one system. */
+.model-grid {
+  display: grid;
+  /* Two columns fit comfortably in the app's content width; the min() keeps
+     three on a wide monitor and one on a narrow window instead of jumping to
+     a single stretched card. */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+.model-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  background: #fff;
+  text-align: left;
+  transition: border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms ease-out;
+}
+.model-card:hover {
+  border-color: rgba(0, 74, 198, 0.35);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  transform: translateY(-1px);
+}
+.model-card-hf {
+  cursor: pointer;
+}
+.model-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--on-surface);
+}
+.model-card-author {
+  font-family: var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-card-desc {
+  margin: 0;
+  line-height: 16px;
+  min-height: 32px;
+}
+.model-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(226, 232, 240, 0.7);
+  font-size: 11px;
+  color: var(--on-surface-variant);
+}
+
+/* Repository detail modal */
+.repo-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.repo-download-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.repo-dir-input {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--outline-variant);
+  font-size: 12px;
+  font-family: var(--font-mono);
+}
+.repo-files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid rgba(226, 232, 240, 0.8);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.repo-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  font-size: 11.5px;
+}
+.repo-file:nth-child(even) {
+  background: rgba(248, 250, 252, 0.7);
+}
+.repo-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-surface);
+}
+.repo-readme pre {
+  margin: 8px 0 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-container-low);
+  max-height: 320px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 17px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--on-surface-variant);
+}
+
+/* ---------------------------------------------------------------------------
+   Model search
+   The search box is the page's primary control: full width, generous height,
+   and a state that changes while a request is in flight. Results fade and lift
+   in with a short stagger so a search reads as a result, not a list refresh.
+   --------------------------------------------------------------------------- */
+.model-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 14px;
+  border: 1px solid var(--outline-variant);
+  background: #fff;
+  transition: border-color 180ms var(--ease-enter), box-shadow 180ms var(--ease-enter),
+    background 180ms var(--ease-enter);
+}
+.model-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(0, 74, 198, 0.1), 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+.model-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 13.5px;
+  color: var(--on-surface);
+}
+.model-search input::placeholder {
+  color: var(--on-surface-variant);
+}
+.model-search-clear {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: var(--on-surface-variant);
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+.model-search-clear:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+/* A quiet ring that only appears while a search is running. */
+.model-search-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  border: 2px solid rgba(0, 74, 198, 0.18);
+  border-top-color: var(--primary);
+  animation: model-spin 700ms linear infinite;
+}
+@keyframes model-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.model-results {
+  animation: model-fade 220ms var(--ease-enter) both;
+}
+@keyframes model-fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.model-card-enter {
+  animation: model-card-in 260ms var(--ease-enter) both;
+}
+@keyframes model-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .model-results,
+  .model-card-enter,
+  .model-search-spinner {
+    animation: none;
+  }
+}
+
+/* Language switch, local to the models page: two small pills in the header. */
+.lang-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--surface-container);
+  gap: 2px;
+}
+.lang-switch-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  transition: background 140ms ease-out, color 140ms ease-out;
+}
+.lang-switch-btn:hover {
+  color: var(--on-surface);
+}
+.lang-switch-btn.active {
+  background: #fff;
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+/* ---------------------------------------------------------------------------
+   Custom dropdown
+   --------------------------------------------------------------------------- */
+.select {
+  position: relative;
+  display: inline-block;
+}
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 36px;
+  padding: 0 32px 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--outline-variant);
+  background: #fff;
+  color: var(--on-surface);
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease-out, box-shadow 140ms ease-out;
+}
+.select-trigger:hover:not(:disabled) {
+  border-color: rgba(71, 85, 105, 0.45);
+}
+.select:focus-within .select-trigger,
+.select-trigger:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(0, 74, 198, 0.12);
+}
+.select-trigger.is-disabled,
+.select.is-disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.select-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-label.is-placeholder {
+  color: var(--on-surface-variant);
+}
+.select-chevron {
+  flex-shrink: 0;
+  color: var(--on-surface-variant);
+  display: grid;
+  place-items: center;
+  transition: transform 160ms var(--ease-enter);
+}
+.select.is-open .select-chevron {
+  transform: rotate(180deg);
+}
+.select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 12px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+  z-index: 80;
+  max-height: 280px;
+  overflow-y: auto;
+}
+.select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--on-surface);
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease-out;
+}
+.select-option:hover {
+  background: var(--surface-container-low);
+}
+.select-option.is-selected {
+  color: var(--primary);
+  font-weight: 600;
+  background: rgba(0, 74, 198, 0.06);
+}
+.select-option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.select-option-check {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Model detail page — the app's own model page for a Hub repository.
+   Layout follows the Hub (identity header / tabs / card + sidebar), drawn
+   with this app's tokens, type scale and radii.
+   --------------------------------------------------------------------------- */
+.mdetail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+.mdetail-back {
+  flex-shrink: 0;
+  gap: 6px;
+}
+.mdetail-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px 12px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+.mdetail-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
+}
+.mdetail-titlebox {
+  min-width: 0;
+  flex: 1;
+}
+.mdetail-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mdetail-author {
+  color: var(--primary);
+  font-weight: 600;
+}
+.mdetail-slash {
+  margin: 0 4px;
+  color: var(--on-surface-variant);
+  font-weight: 400;
+}
+.mdetail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.mdetail-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+.mdetail-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  color: var(--on-surface-variant);
+}
+.mdetail-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+  padding: 0 4px;
+}
+.mdetail-tab {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 120ms ease-out, border-color 120ms ease-out;
+}
+.mdetail-tab:hover {
+  color: var(--on-surface);
+}
+.mdetail-tab.is-active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+.mdetail-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 22px;
+  padding: 18px 4px 24px;
+  align-items: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+.mdetail-main {
+  min-width: 0;
+}
+.mdetail-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+}
+.mdetail-cardbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-container-low);
+  margin-bottom: 16px;
+}
+.mdetail-params {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.mdetail-param {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.mdetail-param-k {
+  font-size: 10.5px;
+  color: var(--on-surface-variant);
+}
+.mdetail-param-v {
+  font-size: 13px;
+  font-weight: 600;
+}
+.mdetail-error {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #ffdad6;
+  color: #93000a;
+  font-size: 12.5px;
+  margin: 10px 0;
+}
+.mdetail-loading,
+.mdetail-translating {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--on-surface-variant);
+  font-size: 12.5px;
+  padding: 18px 4px;
+}
+.mdetail-more {
+  margin-top: 14px;
+}
+.mdetail-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mdetail-dlrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.mdetail-pct {
+  font-variant-numeric: tabular-nums;
+  color: var(--primary);
+  font-weight: 600;
+}
+.mdetail-done {
+  color: var(--success);
+  font-size: 12px;
+}
+.mdetail-box {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: #fff;
+}
+.mdetail-box h3 {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.mdetail-bigstat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 0;
+}
+.mdetail-bigstat-num {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.mdetail-bigstat-k {
+  font-size: 11.5px;
+  color: var(--on-surface-variant);
+}
+.mdetail-quants {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mdetail-quant {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--surface-container-low);
+}
+.mdetail-quant-name {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 600;
+}
+.mdetail-allfiles {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* ---------------------------------------------------------------------------
+   Markdown body — model cards rendered by lib/md.ts. Everything is scoped
+   under .md-body so card markup cannot leak into the app chrome.
+   --------------------------------------------------------------------------- */
+.md-body {
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--on-surface);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.md-body h1 {
+  font-size: 21px;
+  margin: 22px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.9);
+}
+.md-body h1:first-child {
+  margin-top: 0;
+}
+.md-body h2 {
+  font-size: 17px;
+  margin: 20px 0 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.7);
+}
+.md-body h3 {
+  font-size: 14.5px;
+  margin: 16px 0 6px;
+}
+.md-body h4 {
+  font-size: 13.5px;
+  margin: 14px 0 5px;
+}
+.md-body p {
+  margin: 8px 0;
+}
+.md-body ul,
+.md-body ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+.md-body li {
+  margin: 4px 0;
+}
+.md-body a {
+  color: var(--primary);
+  text-decoration: none;
+}
+.md-body a:hover {
+  text-decoration: underline;
+}
+.md-body code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 12px;
+  background: var(--surface-container-low);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+.md-body pre.md-code {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-radius: 12px;
+  padding: 13px 15px;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.md-body pre.md-code code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.md-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 12px 0;
+  font-size: 12.5px;
+}
+.md-body th,
+.md-body td {
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  padding: 7px 11px;
+  text-align: left;
+}
+.md-body th {
+  background: var(--surface-container-low);
+  font-weight: 600;
+}
+.md-body blockquote {
+  margin: 10px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--primary);
+  background: var(--surface-container-low);
+  border-radius: 0 10px 10px 0;
+  color: var(--on-surface-variant);
+}
+.md-body hr {
+  border: 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
+  margin: 16px 0;
+}
+.md-body img {
+  max-width: 100%;
+}
+
+/* Narrow window: sidebar stacks below the card. */
+@media (max-width: 900px) {
+  .mdetail-body {
+    grid-template-columns: 1fr;
+  }
+  .mdetail-side {
+    position: static;
+  }
+  .mdetail-stats {
+    display: none;
+  }
+}

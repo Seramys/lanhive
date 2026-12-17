@@ -1,0 +1,470 @@
+/* The installer wizard.
+ *
+ * Same design language as the app: Geist/Noto Sans, the app's blue, hairline
+ * borders, 16px cards. A left rail carries the brand and the step list; the
+ * right pane holds one decision at a time.
+ */
+
+:root {
+  --setup-bg: #f7f9fc;
+  --setup-card: #ffffff;
+  --setup-line: rgba(15, 23, 42, 0.08);
+  --setup-text: #0f172a;
+  --setup-muted: #64748b;
+  --setup-primary: #004ac6;
+  --setup-primary-ink: #ffffff;
+  --setup-danger: #b3261e;
+  --setup-danger-bg: #fdeeee;
+  --setup-success: #0f9d58;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: 'Noto Sans SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#root {
+  height: 100%;
+}
+
+.setup-root {
+  display: flex;
+  height: 100vh;
+  background: var(--setup-bg);
+  border: 1px solid var(--setup-line);
+  /* The shell rounds the window with DWM; this radius keeps the page's own
+     edge soft on systems where DWM corner rounding is unavailable (Win10). */
+  border-radius: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Drag strip across the top, under the close button. */
+.setup-drag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 44px;
+  height: 44px;
+  z-index: 5;
+}
+
+/* ---- Left rail ---------------------------------------------------------- */
+
+.setup-side {
+  width: 268px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid var(--setup-line);
+  padding: 26px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  box-sizing: border-box;
+}
+
+.setup-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.setup-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+
+.setup-brand-name {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--setup-text);
+  letter-spacing: -0.2px;
+}
+
+.setup-brand-sub {
+  font-size: 11px;
+  color: var(--setup-muted);
+  margin-top: 1px;
+}
+
+.setup-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.setup-step {
+  display: flex;
+  gap: 11px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  color: var(--setup-muted);
+  transition: background 140ms ease-out, color 140ms ease-out;
+}
+
+.setup-step.is-active {
+  background: rgba(0, 74, 198, 0.06);
+  color: var(--setup-text);
+}
+
+.setup-step-dot {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid var(--setup-line);
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: #fff;
+  color: var(--setup-muted);
+}
+
+.setup-step.is-active .setup-step-dot {
+  border-color: var(--setup-primary);
+  color: var(--setup-primary);
+}
+
+.setup-step.is-done .setup-step-dot {
+  background: var(--setup-primary);
+  border-color: var(--setup-primary);
+  color: #fff;
+}
+
+.setup-step-title {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.setup-step-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--setup-muted);
+  margin-top: 1px;
+}
+
+.setup-side-foot {
+  font-size: 10.5px;
+  color: #94a3b8;
+  letter-spacing: 0.02em;
+}
+
+/* ---- Right pane --------------------------------------------------------- */
+
+.setup-main {
+  flex: 1;
+  position: relative;
+  padding: 52px 44px 26px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.setup-chrome {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+.setup-close {
+  width: 30px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--setup-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 120ms ease-out, color 120ms ease-out;
+}
+
+.setup-close:hover {
+  background: #e81123;
+  color: #fff;
+}
+
+.setup-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: setup-in 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@keyframes setup-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.setup-center {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+}
+
+.setup-h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.4px;
+  color: var(--setup-text);
+}
+
+.setup-lead {
+  margin: 8px 0 22px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--setup-muted);
+  max-width: 460px;
+}
+
+.setup-card {
+  background: var(--setup-card);
+  border: 1px solid var(--setup-line);
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.setup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.setup-label {
+  font-size: 11px;
+  color: var(--setup-muted);
+  margin-bottom: 4px;
+}
+
+.setup-path {
+  font-family: 'Geist Mono', 'Cascadia Mono', monospace;
+  font-size: 12px;
+  color: var(--setup-text);
+  word-break: break-all;
+}
+
+.setup-meta {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.setup-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  line-height: 1.9;
+  color: var(--setup-text);
+}
+
+.setup-hr {
+  height: 1px;
+  background: var(--setup-line);
+}
+
+.setup-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setup-toggle-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--setup-text);
+}
+
+.setup-toggle-hint {
+  font-size: 11px;
+  color: var(--setup-muted);
+  margin-top: 2px;
+}
+
+.setup-switch {
+  width: 40px;
+  height: 23px;
+  border-radius: 999px;
+  border: 0;
+  background: #dbe2ec;
+  padding: 2px;
+  cursor: pointer;
+  transition: background 150ms ease-out;
+  flex-shrink: 0;
+}
+
+.setup-switch.is-on {
+  background: var(--setup-primary);
+}
+
+.setup-switch-knob {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 150ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.setup-switch.is-on .setup-switch-knob {
+  transform: translateX(17px);
+}
+
+.setup-actions {
+  margin-top: auto;
+  padding-top: 22px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.setup-actions-center {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.setup-primary {
+  min-width: 108px;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--setup-primary);
+  color: var(--setup-primary-ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 120ms ease-out, transform 120ms ease-out;
+}
+
+.setup-primary:hover {
+  filter: brightness(1.08);
+}
+
+.setup-primary:active {
+  transform: translateY(1px);
+}
+
+.setup-primary.is-danger {
+  background: var(--setup-danger);
+}
+
+.setup-ghost {
+  padding: 10px 18px;
+  border: 1px solid var(--setup-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--setup-text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 120ms ease-out;
+}
+
+.setup-ghost:hover {
+  background: #f2f5f9;
+}
+
+.setup-error {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--setup-danger-bg);
+  color: var(--setup-danger);
+  font-size: 12px;
+}
+
+/* Progress ring */
+
+.setup-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+
+.setup-ring svg {
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+
+.setup-ring-track {
+  fill: none;
+  stroke: #e6ecf5;
+  stroke-width: 7;
+}
+
+.setup-ring-fill {
+  fill: none;
+  stroke: var(--setup-primary);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 327;
+  stroke-dashoffset: 327;
+  transition: stroke-dashoffset 220ms ease-out;
+}
+
+.setup-ring-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 650;
+  color: var(--setup-text);
+  letter-spacing: -0.5px;
+}
+
+.setup-stage {
+  margin-top: 16px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--setup-text);
+}
+
+.setup-hint {
+  font-size: 11.5px;
+  color: var(--setup-muted);
+}
+
+.setup-check {
+  width: 68px;
+  height: 68px;
+  border-radius: 999px;
+  background: rgba(15, 157, 88, 0.1);
+  color: var(--setup-success);
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+}
+
+.setup-check.is-danger {
+  background: var(--setup-danger-bg);
+  color: var(--setup-danger);
+}

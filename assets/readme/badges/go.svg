@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="77" height="24" viewBox="0 0 77 24" role="img" aria-label="Go 1.24+">
+  <rect width="77" height="24" rx="5" fill="#00ADD8"/>
+  <path d="M5 0 H30 V24 H5 Q0 24 0 19 V5 Q0 0 5 0 Z" fill="#3b4652"/>
+  <text x="15" y="12.5" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">Go</text>
+  <text x="53.5" y="12.5" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">1.24+</text>
+</svg>

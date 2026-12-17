@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="162" height="24" viewBox="0 0 162 24" role="img" aria-label="API OpenAI compatible">
+  <rect width="162" height="24" rx="5" fill="#412991"/>
+  <path d="M5 0 H40 V24 H5 Q0 24 0 19 V5 Q0 0 5 0 Z" fill="#3b4652"/>
+  <text x="20" y="12.5" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">API</text>
+  <text x="101" y="12.5" text-anchor="middle" dominant-baseline="central" font-family="'Segoe UI','Helvetica Neue',Arial,'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif" font-size="11.5" font-weight="600" fill="#ffffff">OpenAI compatible</text>
+</svg>

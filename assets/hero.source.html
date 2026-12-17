@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 2880px; height: 1120px; }
+  body {
+    font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    background: #f5f7fa;
+    color: #252f3a;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ---------- soft background ---------- */
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); }
+  .b1 { width: 1100px; height: 1100px; right: -260px; top: -420px;
+        background: radial-gradient(circle, rgba(98,130,158,.30), rgba(98,130,158,0) 68%); }
+  .b2 { width: 900px; height: 900px; right: 340px; bottom: -520px;
+        background: radial-gradient(circle, rgba(37,47,58,.16), rgba(37,47,58,0) 70%); }
+  .b3 { width: 760px; height: 760px; left: -320px; bottom: -400px;
+        background: radial-gradient(circle, rgba(98,130,158,.20), rgba(98,130,158,0) 70%); }
+  .grain {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(rgba(37,47,58,.055) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: linear-gradient(115deg, rgba(0,0,0,.55), rgba(0,0,0,0) 62%);
+  }
+
+  .stage { position: relative; display: flex; height: 100%; padding: 78px 96px 64px; gap: 56px; }
+
+  /* ---------- left column ---------- */
+  .left { width: 1330px; flex: none; display: flex; flex-direction: column; }
+
+  .brandrow { display: flex; align-items: center; gap: 22px; }
+  .brandrow img { width: 92px; height: 92px; display: block; }
+  .wordmark { font-size: 66px; font-weight: 800; letter-spacing: -2.2px; line-height: 1; }
+  .wordmark .hive { color: #62829e; }
+  .divider { width: 2px; height: 52px; background: #cbd5e1; margin: 0 8px 0 10px; }
+  .cnname { font-size: 27px; font-weight: 600; color: #4a5a6b; line-height: 1.35; }
+  .cnname small { display: block; font-size: 20px; font-weight: 500; color: #8a99a8; margin-top: 3px; letter-spacing: .3px; }
+
+  .kicker {
+    margin-top: 74px; display: flex; align-items: center; gap: 16px;
+    font-size: 21px; font-weight: 700; letter-spacing: 5.5px; color: #62829e;
+  }
+  .kicker i { display: block; width: 46px; height: 3px; background: #62829e; border-radius: 2px; }
+
+  h1 { margin-top: 24px; font-size: 112px; font-weight: 800; letter-spacing: -3.5px; line-height: 1.16; }
+  h1 .l1 { color: #252f3a; }
+  h1 .l2 { color: #62829e; }
+
+  .sub { margin-top: 32px; font-size: 29px; line-height: 1.75; color: #4b5a6a; max-width: 1150px; }
+  .sub b { color: #252f3a; font-weight: 700; }
+  .sub em { font-style: normal; color: #62829e; font-weight: 700; }
+
+  .pills { margin-top: 60px; display: flex; gap: 16px; }
+  .pill {
+    font-size: 23px; font-weight: 600; color: #35424f;
+    background: #fff; border: 1.5px solid #dde4ec;
+    padding: 13px 26px; border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(37,47,58,.04);
+  }
+  .pill.on { background: #252f3a; border-color: #252f3a; color: #fff; }
+
+  .cmd {
+    margin-top: 34px; display: inline-flex; align-items: center; gap: 18px;
+    background: #252f3a; border-radius: 16px; padding: 20px 30px;
+    box-shadow: 0 18px 34px -14px rgba(37,47,58,.45);
+    align-self: flex-start;
+  }
+  .cmd .p { font-family: Consolas, "Cascadia Mono", monospace; font-size: 24px; color: #8fa9be; }
+  .cmd .c { font-family: Consolas, "Cascadia Mono", monospace; font-size: 24px; color: #eef2f6; letter-spacing: .2px; }
+  .cmd .c b { color: #9dbcd4; font-weight: 600; }
+  .cmd .cap { font-size: 18px; color: #8a99a8; margin-left: 6px; }
+
+  /* ---------- right column: planner card ---------- */
+  .right { flex: 1; display: flex; align-items: center; justify-content: flex-end; }
+
+  .card {
+    width: 100%; max-width: 1300px;
+    background: #fff; border-radius: 30px;
+    box-shadow: 0 42px 90px -30px rgba(37,47,58,.28), 0 3px 10px rgba(37,47,58,.06);
+    border: 1px solid #e7ecf2;
+    padding: 40px 44px 34px;
+  }
+
+  .chead { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 24px; border-bottom: 1.5px solid #eef2f6; }
+  .chead .t { font-size: 26px; font-weight: 700; letter-spacing: -.3px; }
+  .chead .s { font-size: 20px; color: #8a99a8; margin-top: 8px; }
+  .badge {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 20px; font-weight: 700; color: #2c6b8f;
+    background: #eaf2f7; border: 1.5px solid #cfe0eb;
+    padding: 10px 18px; border-radius: 999px; white-space: nowrap;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #62829e; }
+
+  .rows { padding-top: 10px; }
+  .row { display: grid; grid-template-columns: 58px 1fr 200px; align-items: center; gap: 18px; padding: 17px 14px; border-radius: 14px; }
+  .row + .row { margin-top: 2px; }
+  .row .n { font-size: 19px; font-weight: 800; color: #b3bfca; font-variant-numeric: tabular-nums; }
+  .row .m { font-size: 23px; font-weight: 600; color: #35424f; display: flex; align-items: center; gap: 12px; }
+  .row .m .tag { font-size: 17px; font-weight: 700; color: #7b8a99; background: #f1f5f9; padding: 4px 11px; border-radius: 7px; }
+  .row .v { text-align: right; font-size: 23px; font-weight: 700; color: #8a99a8; font-variant-numeric: tabular-nums; }
+  .row .v small { font-size: 17px; font-weight: 600; color: #a8b4c0; margin-left: 5px; }
+
+  .row.best { background: linear-gradient(90deg, #f2f7fa, #f8fbfd); box-shadow: inset 0 0 0 1.5px #d5e3ec; }
+  .row.best .n { color: #62829e; }
+  .row.best .m { color: #1d2731; }
+  .row.best .v { color: #2c6b8f; }
+  .row.dead .m { color: #a8b4c0; }
+  .row.dead .v { color: #c3ccd6; }
+
+  .bar { height: 9px; border-radius: 6px; background: #eef2f6; overflow: hidden; margin-top: 11px; }
+  .bar span { display: block; height: 100%; border-radius: 6px; background: #c3d2dd; }
+  .row.best .bar span { background: linear-gradient(90deg, #62829e, #86a3ba); }
+  .barwrap { min-width: 0; }
+
+  .cfoot { margin-top: 22px; padding-top: 24px; border-top: 1.5px solid #eef2f6; }
+  .nodes { display: flex; gap: 14px; }
+  .node {
+    flex: 1; background: #f8fafc; border: 1.5px solid #e7ecf2;
+    border-radius: 15px; padding: 15px 17px;
+  }
+  .node .nm { font-size: 19px; font-weight: 700; color: #35424f; }
+  .node .ly { font-size: 18px; color: #8a99a8; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .node .ly b { color: #62829e; }
+  .arrow { align-self: center; color: #c3ccd6; font-size: 26px; font-weight: 700; }
+
+  .cnote { display: flex; align-items: center; gap: 10px; font-size: 18px; color: #8a99a8; margin-top: 18px; }
+  .cnote .dot { background: #4a9d6b; }
+</style>
+</head>
+<body>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="grain"></div>
+
+  <div class="stage">
+    <div class="left">
+      <div class="brandrow">
+        <img src="logo.png" alt="" />
+        <div class="wordmark">Lan<span class="hive">hive</span></div>
+        <div class="divider"></div>
+        <div class="cnname">局域网 AI 蜂巢<small>LAN compute hive</small></div>
+      </div>
+
+      <div class="kicker"><i></i>OPENAI COMPATIBLE · SELF-HOSTED · ZERO CLOUD</div>
+
+      <h1>
+        <div class="l1">一台装不下，</div>
+        <div class="l2">几台一起跑。</div>
+      </h1>
+
+      <p class="sub">
+        自动发现局域网里的闲置电脑并组池。模型装得下，就<b>多机各跑一份副本</b>分摊吞吐；
+        一台装不下，就<b>按层切开、几台机器接力跑同一个模型</b>（llama.cpp RPC）。
+        对外只有一个 <em>OpenAI 兼容端点</em>，全程不出网。
+      </p>
+
+      <div class="pills">
+        <div class="pill on">零配置发现</div>
+        <div class="pill">五级部署阶梯</div>
+        <div class="pill">跨机切分</div>
+        <div class="pill">健康检查 · 故障转移</div>
+        <div class="pill">零云依赖</div>
+      </div>
+
+      <div class="cmd">
+        <span class="p">$</span>
+        <span class="c">.<b>\</b>Lanhive.exe <b>-demo</b></span>
+        <span class="cap">双击即用，无需浏览器或命令行</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="card">
+        <div class="chead">
+          <div>
+            <div class="t">部署规划 · qwen2.5-32b · Q4_K_M</div>
+            <div class="s">3 台机器 · 合计 36 GB 显存 · 链路实测 2.4 Gbps</div>
+          </div>
+          <div class="badge"><span class="dot"></span>已选：跨机切分</div>
+        </div>
+
+        <div class="rows">
+          <div class="row">
+            <div class="n">01</div>
+            <div class="barwrap"><div class="m">降量化 <span class="tag">Q3_K_M</span></div><div class="bar"><span style="width:74%"></span></div></div>
+            <div class="v">27.8 <small>tok/s</small></div>
+          </div>
+          <div class="row dead">
+            <div class="n">02</div>
+            <div class="barwrap"><div class="m">单机全量</div></div>
+            <div class="v">装不下</div>
+          </div>
+          <div class="row">
+            <div class="n">03</div>
+            <div class="barwrap"><div class="m">GPU + CPU 卸载</div><div class="bar"><span style="width:16%"></span></div></div>
+            <div class="v">4.2 <small>tok/s</small></div>
+          </div>
+          <div class="row">
+            <div class="n">04</div>
+            <div class="barwrap"><div class="m">SSD 流式</div><div class="bar"><span style="width:12%"></span></div></div>
+            <div class="v">3.1 <small>tok/s</small></div>
+          </div>
+          <div class="row best">
+            <div class="n">05</div>
+            <div class="barwrap"><div class="m">跨机切分 <span class="tag">3 台</span></div><div class="bar"><span style="width:42%"></span></div></div>
+            <div class="v">12.2 <small>tok/s · 实测</small></div>
+          </div>
+        </div>
+
+        <div class="cfoot">
+          <div class="nodes">
+            <div class="node"><div class="nm">书房 PC</div><div class="ly">24 GB · 层 <b>0–13</b></div></div>
+            <div class="arrow">→</div>
+            <div class="node"><div class="nm">客厅 PC</div><div class="ly">8 GB · 层 <b>14–27</b></div></div>
+            <div class="arrow">→</div>
+            <div class="node"><div class="nm">笔记本</div><div class="ly">4 GB · 层 <b>28–39</b></div></div>
+          </div>
+          <div class="cnote"><span class="dot"></span>按层切开，一次请求穿过整窝蜂；节点掉线自动摘除，首个 token 前切到健康副本</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
